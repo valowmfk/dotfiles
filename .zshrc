@@ -35,7 +35,7 @@ zinit cdreplay -q
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 # [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-eval "$(oh-my-posh init zsh --config $HOME/.config/slim-fat.omp.json)"
+eval "$(/home/mklouda/.local/bin/oh-my-posh init zsh --config $HOME/.config/slim-fat.omp.json)"
 
 # Keybindings
 bindkey -e
@@ -65,6 +65,7 @@ zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'ls --color $realpath'
 
 # Aliases
 alias ls='ls --color'
+alias la='ls -al --color'
 alias vim='nvim'
 alias c='clear'
 alias dnfup='sudo dnf update && dnf upgrade'
@@ -78,3 +79,8 @@ eval "$(zoxide init --cmd cd zsh)"
 
 # PATH
 # /home/mklouda/.local/share/zinit/polaris/bin:/home/mklouda/.local/share/gnome-shell/extensions/ddterm@amezin.github.com/bin:/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/home/mklouda/.local/bin
+path=('/home/mklouda/.local/bin' $path)
+
+# Dolphin etc.
+export QT_QPA_PLATFORMTHEME="qt5ct"
+export QT_STYLE_OVERRIDE="qt5ct" 
