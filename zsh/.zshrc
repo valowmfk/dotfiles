@@ -35,7 +35,7 @@ zinit cdreplay -q
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 # [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-eval "$(/home/mklouda/.local/bin/oh-my-posh init zsh --config $HOME/.config/slim-fat.omp.json)"
+eval "$(/usr/local/bin/oh-my-posh init zsh --config $HOME/.config/slim-fat.omp.json)"
 
 # Keybindings
 bindkey -e
