@@ -1,0 +1,7 @@
+# Stow packages live in config/ and zsh/. Never track anything else at the top level:
+# an old `stow .` folded ~/.config into this repo, and ~/.config holds private keys.
+/.config/
+/.zshrc
+/config/.config/sops/
+**/keys.txt
+**/*.key

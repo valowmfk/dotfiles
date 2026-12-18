@@ -1,53 +1,49 @@
-# Set the directory we want to store zinit and plugins
-ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
+# Shared zsh config (stowed onto every host by Perimeter's bootstrap).
+# Host-specific settings go in ~/.zshrc.local (not in git), sourced near the end.
 
-# Download Zinit, if it's not there yet
+# ── Plugin manager: zinit (self-installs on first shell) ────────────────────
+ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
 if [ ! -d "$ZINIT_HOME" ]; then
    mkdir -p "$(dirname $ZINIT_HOME)"
    git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
 fi
-
-# Source/Load zinit
 source "${ZINIT_HOME}/zinit.zsh"
 
-# Add in Powerlevel10k
-# zinit ice depth=1; zinit light romkatv/powerlevel10k
-
-# Add in zsh plugins
+# Plugins
 zinit light zsh-users/zsh-syntax-highlighting
 zinit light zsh-users/zsh-completions
 zinit light zsh-users/zsh-autosuggestions
-# zinit light Aloxaf/fzf-tab
 
-# Add in snippets
+# Oh My Zsh snippets
 zinit snippet OMZP::git
 zinit snippet OMZP::sudo
-zinit snippet OMZP::archlinux
 zinit snippet OMZP::aws
 zinit snippet OMZP::kubectl
 zinit snippet OMZP::kubectx
 zinit snippet OMZP::command-not-found
 
-# Load completions
+# Completions
 autoload -Uz compinit && compinit
-
 zinit cdreplay -q
 
-# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-# [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-eval "$(/usr/local/bin/oh-my-posh init zsh --config $HOME/.config/slim-fat.omp.json)"
+# ── PATH (before anything that looks tools up) ──────────────────────────────
+path=("$HOME/.local/bin" $path)
 
-# Keybindings
+# ── Prompt: oh-my-posh, only if installed ───────────────────────────────────
+if command -v oh-my-posh >/dev/null && [[ -f "$HOME/.config/slim-fat.omp.json" ]]; then
+  eval "$(oh-my-posh init zsh --config "$HOME/.config/slim-fat.omp.json")"
+fi
+
+# ── Keybindings ─────────────────────────────────────────────────────────────
 bindkey -e
 bindkey '^p' history-search-backward
 bindkey '^n' history-search-forward
 bindkey '^[w' kill-region
 
-# History
+# ── History ─────────────────────────────────────────────────────────────────
 HISTSIZE=5000
 HISTFILE=~/.zsh_history
 SAVEHIST=$HISTSIZE
-HISTDUP=erase
 setopt appendhistory
 setopt sharehistory
 setopt hist_ignore_space
@@ -56,31 +52,27 @@ setopt hist_save_no_dups
 setopt hist_ignore_dups
 setopt hist_find_no_dups
 
-# Completion styling
+# ── Completion styling ──────────────────────────────────────────────────────
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 zstyle ':completion:*' menu no
-zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls --color $realpath'
-zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'ls --color $realpath'
 
-# Aliases
+# ── Aliases ─────────────────────────────────────────────────────────────────
 alias ls='ls -lah --color'
 alias la='ls -al --color'
 alias vim='nvim'
 alias c='clear'
-alias dnfup='sudo dnf update && dnf upgrade'
+alias dnfup='sudo dnf upgrade'
 
-# Shell integrations
-eval "$(fzf --zsh)"
-eval "$(zoxide init --cmd cd zsh)"
+# ── Host-specific settings (not in git) ─────────────────────────────────────
+[[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
 
-# To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
-# [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-
-# PATH
-# /home/mklouda/.local/share/zinit/polaris/bin:/home/mklouda/.local/share/gnome-shell/extensions/ddterm@amezin.github.com/bin:/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/home/mklouda/.local/bin
-path=('/home/mklouda/.local/bin' $path)
-
-# Dolphin etc.
-export QT_QPA_PLATFORMTHEME="qt5ct"
-export QT_STYLE_OVERRIDE="qt5ct" 
+# ── Shell integrations: keep LAST (zoxide must initialise at the very end) ──
+if command -v fzf >/dev/null && fzf --zsh >/dev/null 2>&1; then  # --zsh needs fzf >= 0.48
+  eval "$(fzf --zsh)"
+fi
+# Skipped in Claude Code shells: their snapshots copy zoxide's `cd` function but
+# not its hook, so zoxide would print a configuration warning on every command.
+if command -v zoxide >/dev/null && [[ -z "$CLAUDECODE" ]]; then
+  eval "$(zoxide init --cmd cd zsh)"
+fi

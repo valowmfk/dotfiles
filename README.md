@@ -1,6 +1,9 @@
-Requires stow (epel) zsh, oh-my-posh, fzf, zoxide
-(oh-my-posh) curl -s https://ohmyposh.dev/install.sh | bash -s
+Shell config, as GNU stow packages: `config` (oh-my-posh themes in ~/.config) and `zsh` (~/.zshrc).
 
-stow . will create symlinks to $HOME for files created here. Clone to ~/ cd dotfiles, then run stow .
+Install: clone to ~/dotfiles, then `cd ~/dotfiles && stow config zsh`.
+Do NOT run `stow .` — it folds the whole ~/.config into this repo (private keys included).
 
-https://blog.khmersite.net/p/installing-nerd-font-on-fedora/ - install NerdFonts
+Requires zsh, stow, fzf (>= 0.48 for `fzf --zsh`), zoxide; optional oh-my-posh and nvim.
+oh-my-posh: https://ohmyposh.dev/docs/installation/linux — Nerd Fonts: https://www.nerdfonts.com
+
+Host-specific settings go in ~/.zshrc.local (sourced by .zshrc, not in this repo).
